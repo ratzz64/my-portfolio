@@ -1,0 +1,311 @@
+@import 'tailwindcss';
+
+@import '@fontsource/archivo/500.css';
+@import '@fontsource/archivo/600.css';
+@import '@fontsource/archivo/700.css';
+@import '@fontsource/archivo-narrow/400.css';
+@import '@fontsource/archivo-narrow/500.css';
+@import '@fontsource/archivo-narrow/600.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/400-italic.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+
+/*
+  Design tokens. The theme is a technical drawing sheet:
+  - graphite viewport (dark) / drafting white (light)
+  - datum yellow: dimensions and annotations only
+  - trace cyan: anything you can click
+*/
+:root,
+[data-theme='dark'] {
+  --c-bg: #000000;
+  --c-surface: #0b0d10;
+  --c-raised: #161a20;
+  --c-line: #22272f;
+  --c-line-strong: #3a4250;
+  --c-ink: #e4e8ee;
+  --c-muted: #97a0b0;
+  --c-faint: #848d9e;
+  --c-datum: #f0c541;
+  --c-trace: #5bc6de;
+  --c-trace-ink: #0e1b20;
+  --c-ok: #6fcf97;
+  --c-grid: rgb(228 232 238 / 0.045);
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --c-bg: #f2f4f6;
+  --c-surface: #ffffff;
+  --c-raised: #e8ecf0;
+  --c-line: #d3d9e0;
+  --c-line-strong: #a7b1bf;
+  --c-ink: #18202c;
+  --c-muted: #4f5b6c;
+  --c-faint: #5b6678;
+  --c-datum: #805c00;
+  --c-trace: #0b6f88;
+  --c-trace-ink: #ffffff;
+  --c-ok: #1f7a46;
+  --c-grid: rgb(24 32 44 / 0.045);
+  color-scheme: light;
+}
+
+/* `light:` utilities apply only in the light theme */
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+@theme {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-datum: var(--c-datum);
+  --color-trace: var(--c-trace);
+  --color-trace-ink: var(--c-trace-ink);
+  --color-ok: var(--c-ok);
+
+  --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-label: 'Archivo Narrow', 'Archivo', ui-sans-serif, sans-serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* 1.25 modular scale from a 17px body */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-4xl: 3.052rem;
+  --text-5xl: 3.815rem;
+
+  --radius-frame: 2px;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-size: var(--text-base);
+    line-height: 1.6;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-ink;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--c-trace) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-trace);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+}
+
+@layer components {
+  /* Faint drafting grid used behind the hero and detail headers */
+  .sheet-grid {
+    background-image: linear-gradient(var(--c-grid) 1px, transparent 1px), linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Section hatching (ISO 128 style 45° lines), used for empty image areas */
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, var(--c-line) 0 1px, transparent 1px 9px);
+  }
+
+  /* Crop marks at the four corners of a framed element */
+  .crop {
+    position: relative;
+  }
+  .crop::before,
+  .crop::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    border-color: var(--c-line-strong);
+    transition: border-color 0.15s ease;
+  }
+  .crop::before {
+    top: -5px;
+    left: -5px;
+    border-top: 1px solid;
+    border-left: 1px solid;
+  }
+  .crop::after {
+    bottom: -5px;
+    right: -5px;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
+  }
+
+  .label {
+    @apply font-label text-faint;
+    font-size: var(--text-xs);
+    letter-spacing: 0.02em;
+  }
+
+  /* Long-form Markdown on detail pages and lab entries */
+  .prose-doc {
+    max-width: 68ch;
+    color: var(--c-ink);
+  }
+  .prose-doc > * + * {
+    margin-top: 0.9em;
+  }
+  .prose-doc h1,
+  .prose-doc h2,
+  .prose-doc h3 {
+    margin-top: 1.6em;
+    font-size: var(--text-lg);
+  }
+  .prose-doc a {
+    color: var(--c-trace);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose-doc strong {
+    font-weight: 600;
+  }
+  .prose-doc ul {
+    list-style: square;
+    padding-left: 1.25em;
+  }
+  .prose-doc ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+  .prose-doc li + li {
+    margin-top: 0.3em;
+  }
+  .prose-doc li::marker {
+    color: var(--c-faint);
+  }
+  .prose-doc code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--c-raised);
+    padding: 0.1em 0.35em;
+    border-radius: 2px;
+  }
+  .prose-doc pre {
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    border-radius: 2px;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+  .prose-doc pre code {
+    background: none;
+    padding: 0;
+  }
+  .prose-doc img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--c-line);
+  }
+  .prose-doc table {
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    display: block;
+    overflow-x: auto;
+  }
+  .prose-doc th,
+  .prose-doc td {
+    border: 1px solid var(--c-line);
+    padding: 0.4em 0.75em;
+    text-align: left;
+  }
+  .prose-doc th {
+    font-family: var(--font-label);
+    font-weight: 600;
+    background: var(--c-surface);
+  }
+  .prose-doc blockquote {
+    border-left: 2px solid var(--c-datum);
+    padding-left: 1em;
+    color: var(--c-muted);
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes frame-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/*
+  Scroll reveal. Content is visible by default (no-JS visitors, crawlers,
+  prerendered HTML). Only when JS is running (html.js) does it start hidden
+  and fade in as it enters the viewport.
+*/
+.js .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+.js .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Page container: one max width and gutter for every section */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
