@@ -11,7 +11,7 @@ export const resume: ResumeData = {
     {
       institution: 'Khulna University of Engineering & Technology (KUET)',
       degree: 'B.Sc. in Mechatronics Engineering',
-      period: 'Present',
+      period: '2023 – Present',
       location: 'Khulna, Bangladesh',
       details: [
         'Special Studies and Project (MTE 3200): SPOT, a hand-gesture-controlled quadruped robot dog, supervised by Shakil Mahmud Boby, Assistant Professor',
